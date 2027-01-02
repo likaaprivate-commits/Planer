@@ -1,6 +1,6 @@
 // Сначала свежая версия из сети, без интернета - сохранённая копия.
 // Папка ocr (чтение чеков) большая и не меняется: один раз скачали и дальше берём свою копию.
-const C='moy-den-1',O='ocr-1',FILES=['./','manifest.json','icon.png'];
+const C='moy-den-1',O='ocr-1',FILES=['./','manifest.json','icon.png?v=2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
