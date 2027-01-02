@@ -265,6 +265,7 @@ body:before{inset:-14vh -34vw;background:radial-gradient(50vmax 46vmax at 24% 10
 .pot{padding:10px 0;border-top:1px solid var(--line)}.pot .tb{padding:0;min-height:44px}.lmb{display:block;font-family:var(--rd);font-size:38px;line-height:1.15;letter-spacing:-.03em;margin-top:6px}.lmw{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;width:100%;text-align:left;padding:10px 14px!important;flex:none}.lmw b{font-family:var(--rd);font-size:19px}.lmw .bar{grid-column:1/-1;margin:6px 0 2px!important}.lmx{margin:-4px 0 14px;font-size:15px;color:var(--dim)}.lmx b{color:var(--ink)}.lmx .ov,.lmx .ov b{color:var(--cr)}
 .trc{padding:10px 12px 12px!important;flex:none}.trc p{margin:0 2px 8px;font-size:14px;color:var(--dim)}.trc p b{color:var(--ink);font-size:16px;margin-right:4px}.trp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.trp button{min-height:54px;border-radius:18px;background:var(--fld);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}.trp b{font-size:15px}.trp small{font-size:13px;color:var(--dim)}.trp i{font-style:normal;font-weight:700;margin:0 1px}.trp .pnx{background:var(--act);color:var(--on);box-shadow:0 0 18px color-mix(in srgb,var(--act) 40%,transparent)}.trp .pnx small{color:var(--on)}.trp .pok{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--act) 55%,transparent)}.trp .plt b{color:var(--dim)}.prt{display:flex;align-items:center;gap:12px}.prt>span{flex:1;text-align:left}.prt .ic{width:24px;height:24px;flex:none}.ck2{width:24px;height:24px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px var(--edge)}.ck2.on{background:var(--act);box-shadow:none;-webkit-mask:radial-gradient(circle,#000 0 100%);position:relative}.ck2.on:after{content:"";position:absolute;left:8px;top:5px;width:6px;height:11px;border:solid var(--on);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .mhn .hl{min-width:0}.mhn h1{font-size:17px;white-space:nowrap}
+#wK button.on{background:var(--act);color:var(--on);border-radius:22px}#wK .gl{display:none}
 </style>
 </head>
 <body>
@@ -305,6 +306,7 @@ body:before{inset:-14vh -34vw;background:radial-gradient(50vmax 46vmax at 24% 10
 <dialog id="dSync"><h2 tabindex="-1" autofocus>Данные</h2>
 <div id="ySc" aria-live="polite"></div><div class="svb" id="ySv"></div><div id="yRes" aria-live="polite"></div>
 <label style="margin-top:12px">Знак валюты<input class="fd" id="yCur" maxlength="5" placeholder="₴"></label>
+<button class="link" id="yWipe" style="color:var(--bad);min-height:44px">Стереть все данные</button>
 <div class="acts"><button class="link" data-x>Закрыть</button></div></dialog>
 
 <script>
@@ -414,6 +416,21 @@ async function cloudOn(){
       if(b2)return false;const pw=$('cP').value;if(nw&&pw.length<8){say('Нужно не меньше 8 знаков.',1);return false}if(nw&&pw!=$('cQ').value){say('Пароли не совпали.',1);return false}
       b2=1;say('Шифрую и сохраняю…');(async()=>{const c={t,pw};try{if(CL.busy)throw cErr('Сейчас идёт сохранение. Попробуйте через минуту.');CL.busy=1;await cRound(c);await tx('readwrite',q=>q.put({t:c.t,key:c.key,salt:c.salt},'cloud'));CL.on=1;CL.at=Date.now();CL.err='';CL.bad=0;await tx('readwrite',q=>q.put({at:CL.at},'cl_at'));CL.busy=0;done();render();toast('Готово, записи сохраняются на GitHub')}catch(e){CL.busy=0;say(e.say||'Не получилось. Попробуйте ещё раз.',1)}finally{b2=0}})();return false},null,'Подключить')},calm()?30:450)}}
 const cloudOff=()=>{if(CL.busy){toast('Сейчас идёт сохранение. Попробуйте через минуту');return}if($('dSync').open)$('dSync').close();small('Отключить сохранение?','<p style="margin-top:0">Это устройство забудет ключ и пароль. Записи здесь и копия на GitHub останутся.</p>',()=>{clearTimeout(ct);ct=0;CL.on=0;CL.err='';CL.bad=0;CL.at=0;tx('readwrite',q=>{q.delete('cloud');q.delete('cl_at')}).catch(()=>{});render();toast('Сохранение на GitHub отключено')},null,'Отключить')};
+/* Стереть всё. «Везде» оставляет отметки об удалении, чтобы записи не вернулись с другого устройства */
+function wipe(){
+  let all=0,b=0;const say=(x,w)=>{const e=$('wE');if(e){e.textContent=x;e.className=w?'warn':'dim'}},tx1=()=>!CL.on?'Удалятся все записи на этом устройстве и его запасные копии.':all?'Удалятся все записи здесь, на GitHub и на подключённых устройствах, когда вы их откроете.':'Удалятся записи на этом устройстве, его запасные копии, ключ и пароль. Копия на GitHub и другие устройства не изменятся.';
+  if($('dSync').open)$('dSync').close();
+  small('Стереть все данные?',`${CL.on?`<div class="pk" id="wK" style="margin-bottom:14px"><button type="button" class="on" data-wk="0" aria-pressed="true">Только здесь</button><button type="button" data-wk="1" aria-pressed="false">Везде</button></div>`:''}<p id="wT" style="margin-top:0">${tx1()}</p><div class="warn">Вернуть записи${CL.on?'<span id="wN"> на этом устройстве можно будет только с GitHub, по ключу и паролю</span>':' будет нельзя'}.</div><label>Чтобы подтвердить, напишите «стереть»<input class="fd" id="wI" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="20"></label><p id="wE" class="dim" role="status"></p>`,()=>{
+    if(b)return false;if($('wI').value.trim().toLowerCase().replace(/[«»"]/g,'')!='стереть'){say('Напишите слово «стереть».',1);return false}
+    if(CL.busy){say('Сейчас идёт сохранение. Повторите через несколько секунд.',1);return false}
+    b=1;say('Стираю…');(async()=>{let late=0;const keep={nw:meta.nw};try{
+      if(CL.on&&all){await cloud(1);if(CL.err){say('Ничего не стёрто. '+CL.err,1);return}
+        const u=Date.now(),o={};for(const k in D)if(!D[k].demo)o[k]={del:1,u:D[k].del?D[k].u:Math.max(u,D[k].u+1)};D=o;meta=keep;save();await cloud(1);late=CL.err?1:0}
+      else{clearTimeout(ct);ct=0;CL.on=0;CL.at=0;CL.err='';CL.bad=0;await tx('readwrite',q=>{q.delete('cloud');q.delete('cl_at')});D={};meta=keep;save()}
+      clearTimeout(mt);mt=0;const K=await tx('readonly',q=>q.getAllKeys());await tx('readwrite',q=>{for(const k of K)if(k=='now'||String(k).startsWith('d_'))q.delete(k)});localStorage.removeItem(KD+'_bad');note='';
+      $('dSmall')._dt=0;$('dSmall').close();cur=today();month=cur.slice(0,7);tab='month';render();toast(late?'Здесь стёрто. На GitHub удалится, когда появится связь':'Все данные стёрты')}
+      catch(e){say('Не получилось стереть до конца. Попробуйте ещё раз.',1)}finally{b=0}})();return false},null,'Стереть');
+  $('sBody').onclick=e=>{const q=e.target.closest('[data-wk]');if(!q||b)return;all=+q.dataset.wk;for(const x of $('wK').children){x.classList.toggle('on',x==q);x.setAttribute('aria-pressed',x==q)}$('wT').textContent=tx1();$('wN').textContent=all?' будет нельзя':' на этом устройстве можно будет только с GitHub, по ключу и паролю'}}
 const cloudStart=async()=>{try{const c=await tx('readonly',q=>q.get('cloud'));if(!c||!c.key)return;const a=await tx('readonly',q=>q.get('cl_at'));CL.on=1;CL.at=a?a.at:0;cloud()}catch(_){}};
 let LC={};const list=p=>(LC[p]||(LC[p]=Object.entries(D).filter(([k,v])=>k[0]==p&&!v.del).map(([k,v])=>({...v,k})))).slice();
 const id=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1711,7 +1728,7 @@ const svUI=async()=>{const b=$('ySv'),C=await copies();let per=false;try{per=awa
   b.innerHTML=`<p><b>${broken?'Сейчас не сохраняется':'Всё сохранено'}</b>${savedAt?', '+stamp(savedAt):''}. Записей: ${real(D)}.</p><p class="dim">${per?'Браузер обещал не стирать эти данные. ':''}${CL.on?'Копия есть и на GitHub.':'Записи живут только на этом устройстве и в этом браузере.'} На айфоне открывайте планировщик с иконки на экране «Домой»: у Safari и у иконки память разная.</p>${C.length?fold('cop','Запасные копии',C.length,C.map((c,i)=>`<div class="q rr"><span>${c.d==today()?'Сегодня':dm(c.d)}, записей: ${c.n}</span><button type="button" class="btn" data-cp="${i}">Вернуть</button></div>`).join('')+'<p class="dim">Вернутся удалённые и пропавшие записи. Новые останутся.</p>'):''}`;
   b.onclick=e=>{const q=e.target.closest('[data-cp]');if(!q)return;const c=safe(C[+q.dataset.cp].data),old={...D},now=Date.now();let n=0;for(const k in c)if(!c[k].del&&(!D[k]||D[k].del)){D[k]={...c[k],u:now};n++}if(!n){$('yRes').textContent='В этой копии нет ничего, чего не хватает сейчас.';return}save();render();svUI();$('yRes').innerHTML=`<p>Вернул записей: ${n}.</p><button class="link" id="yUn">Отменить</button>`;$('yUn').onclick=()=>{const t=Date.now();for(const k in c)if(D[k]!==old[k])D[k]=old[k]?{...old[k],u:t}:{del:1,u:t};save();render();svUI();$('yRes').textContent='Отменил.'}}};
 $('ySc').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;if(k=='now')cloud(1);else if(k=='on')cloudOn();else cloudOff()};
-$('yCur').onchange=()=>{put('p_cfg',{...(D.p_cfg||{}),cur:$('yCur').value.trim()});getRate()};
+$('yWipe').onclick=wipe;$('yCur').onchange=()=>{put('p_cfg',{...(D.p_cfg||{}),cur:$('yCur').value.trim()});getRate()};
 
 /* Жидкость следует за наклоном телефона, включается по желанию */
 const wake=()=>{const T=today();if(T!=known){if(cur==known){cur=T;month=T.slice(0,7)}known=T}if(!document.querySelector('dialog[open]'))render()};
